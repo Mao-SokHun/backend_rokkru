@@ -1,12 +1,16 @@
-const express = require('express');
-const cors = require('cors');
-const helmet = require('helmet');
-const morgan = require('morgan');
-const cookieParser = require('cookie-parser');
-require('dotenv').config();
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import cookieParser from 'cookie-parser';
+import dotenv from 'dotenv';
+import { sequelize } from './models/index.js';
+import setupSwagger from './config/swagger.js';
+import mentorRoutes from './routes/v1/mentors.js';
+import authRouter from './routes/v1/auth.js';
+import userTypesRouter from './routes/v1/userTypes.js';
 
-const { sequelize } = require('./models');
-const setupSwagger = require('./config/swagger');
+dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -51,8 +55,10 @@ app.get('/health', async (req, res) => {
     });
   }
 });
+
 // API Routes
-const userTypesRouter = require('./routes/v1/userTypes');
+app.use('/api/v1/', mentorRoutes);
+app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/user-types', userTypesRouter);
 
 // Connect to Database and start server

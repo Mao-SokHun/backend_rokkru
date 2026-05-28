@@ -1,9 +1,8 @@
 //==============Start Mentors Skill Controller===============
 
-const { request, response } = require('express');
-const {MentorSkill , Skill , SubSkill} = require('../../models/MentorSkill');
-const {ok, fail} = require('../../utils/mentor_system/api-response');
-const {parseUserId, assertOwner} = require('../../utils/mentor_system/assert-owner');
+import { MentorSkill, Skill, SubSkill } from '../../models/index.js';
+import { ok, fail } from '../../utils/mentor_system/api-response.js';
+import { parseUserID as parseUserId, assertOwner } from '../../utils/mentor_system/assert-owner.js';
 
 // start include skill and subskill name in response
 const skillInclude = [
@@ -22,7 +21,7 @@ const skillInclude = [
 //................................................
 
 // start GET /mentors/skill/listAllSkill
-exports.listSkill = async(request, response) =>{
+const listSkill = async(request, response) =>{
     try{
         const skill = await Skill.findAll({
             include: [{model: SubSkill}],
@@ -35,13 +34,13 @@ exports.listSkill = async(request, response) =>{
     }
 }
 // start GET /mentors/skill/listAllSkill
-//..............................
+//......................................
 
 // start GET /mentors/skill/listbyMentor
 
-exports.listMentorSkills = async (request, response) => {
+const listMentorSkills = async (request, response) => {
   try {
-    const userId = parseUserID(request.params.userId);
+    const userId = parseUserId(request.params.userId);
     if (userId === null) {
         return fail(response, 'Invalid user id', 400);
     }
@@ -62,11 +61,11 @@ exports.listMentorSkills = async (request, response) => {
 
 // start GET /mentors/skill/addskill
 
-exports.addMentorSkill = async (request, response) => {
+const addMentorSkill = async (request, response) => {
   try {
     if (!assertOwner(request, response, request.params.userId)) return;
 
-    const userId = parseUserID(request.params.userId);
+    const userId = parseUserId(request.params.userId);
     const subSkillId = parseInt(request.body.sub_skill_id, 10);
     if (Number.isNaN(subSkillId)) {
         return fail(response, 'sub_skill_id is required', 400);
@@ -91,11 +90,11 @@ exports.addMentorSkill = async (request, response) => {
 
 // start DELETE /mentors/skill/deleteskill
 
-exports.deleteMentorSkill = async (request, response) => {
+const deleteMentorSkill = async (request, response) => {
     try {
       if (!assertOwner(request, response, request.params.userId)) return;
   
-      const userId = parseUserID(request.params.userId);
+      const userId = parseUserId(request.params.userId);
       const subSkillId = parseInt(request.params.subSkillId, 10);
   
       const deleted = await MentorSkill.destroy({
@@ -113,3 +112,5 @@ exports.deleteMentorSkill = async (request, response) => {
 // end DELETE /mentors/skill/deleteskill
 //..................................
 //==============End Mentors Skill Controller===============
+
+export { listSkill, listMentorSkills, addMentorSkill, deleteMentorSkill };

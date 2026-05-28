@@ -1,14 +1,12 @@
 //==============Start Mentors Portfolio Controller===============
 
-const { request, response } = require('express');
-const {MentorPortfolio} = require('../../models/MentorPortfolio');
-const {ok, fail} = require('../../utils/mentor_system/api-response');
-const {parseUserId, assertOwner} = require('../../utils/mentor_system/assert-owner');
-const { where } = require('sequelize');
+import MentorPortfolio from '../../models/MentorPortfolio.js';
+import { ok, fail } from '../../utils/mentor_system/api-response.js';
+import { parseUserID as parseUserId, assertOwner } from '../../utils/mentor_system/assert-owner.js';
 
 // start GET /motors/userId/portfolio
 
-exports.listPortfolio = async (request,response)=>{
+const listPortfolio = async (request,response)=>{
     try{
         const mentorId = parseUserId(request.params.userId);
         if(mentorId === null){
@@ -30,7 +28,7 @@ exports.listPortfolio = async (request,response)=>{
 
 // start POST /motors/userId/portfolio - JSON body
 
-exports.creatPortfolio = async (request, response)=>{
+const creatPortfolio = async (request, response)=>{
     try{
         if(!assertOwner(request, response, request.params.userId)){
             return;
@@ -53,7 +51,7 @@ exports.creatPortfolio = async (request, response)=>{
 //..................................
 
 // start PATCH /mentors/:userId/portfolio/:link
-exports.updatePortfolio = async (request, response) => {
+const updatePortfolio = async (request, response) => {
   try {
     if (!assertOwner(request, response, request.params.userId)) {
       return;
@@ -95,7 +93,7 @@ exports.updatePortfolio = async (request, response) => {
 
 // start DELETE /motors/userId/portfolio/link
 
-exports.deletePortfolio = async(request, response)=>{
+const deletePortfolio = async(request, response)=>{
     try{
         if(!assertOwner(request,response,request.params.userId)){
             return;
@@ -120,3 +118,5 @@ exports.deletePortfolio = async(request, response)=>{
 // end DELETE /motors/userId/portfolio/link
 //.........................................
 //==============End Mentors Portfolio Controller===============
+
+export { listPortfolio, creatPortfolio, updatePortfolio, deletePortfolio };
