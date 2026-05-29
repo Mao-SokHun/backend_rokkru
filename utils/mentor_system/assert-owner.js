@@ -1,4 +1,4 @@
-const { fail } = require('./api-response');
+import { fail } from './api-response.js';
 
 function parseUserID(value) {
   const userID = parseInt(value, 10);
@@ -20,4 +20,4 @@ function assertOwner(request, response, targetUserID) {
   return true;
 }
 
-module.exports = { parseUserID, assertOwner };
+export { parseUserID, assertOwner };

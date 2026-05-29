@@ -6,4 +6,4 @@ function fail(response, message, status = 400) {
   return response.status(status).json({ success: false, error: message });
 }
 
-module.exports = { ok, fail };
+export { ok, fail };
