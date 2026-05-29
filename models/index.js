@@ -1,27 +1,27 @@
 import sequelize from '../config/config.js';
 
 // Import all models
-import UserType from './userTypeModel.js';
-import User from './userModel.js';
-import UserSession from './userSessionModel.js';
-import Admin from './adminModel.js';
-import Student from './studentModel.js';
-import Mentor from './mentorModel.js';
-import MentorPortfolio from './mentorPortfolioModel.js';
-import Skill from './skillModel.js';
-import SubSkill from './subSkillModel.js';
-import MentorSkill from './mentorSkillModel.js';
-import Province from './provinceModel.js';
-import MentorPost from './mentorPostModel.js';
-import SubscriptionPlan from './subscriptionPlanModel.js';
-import Subscription from './subscriptionModel.js';
-import TransactionDetail from './transactionDetailModel.js';
-import BakongPayment from './bakongPaymentModel.js';
-import AccountHistoryLog from './accountHistoryLogModel.js';
-import AccountHistory from './accountHistoryModel.js';
-import CommunityType from './communityTypeModel.js';
-import CommunityPost from './communityPostModel.js';
-import CommunityHistory from './communityHistoryModel.js';
+import UserType from './UserType.js';
+import User from './User.js';
+import UserSession from './UserSession.js';
+import Admin from './Admin.js';
+import Student from './Student.js';
+import Mentor from './Mentor.js';
+import MentorPortfolio from './MentorPortfolio.js';
+import Skill from './Skill.js';
+import SubSkill from './SubSkill.js';
+import MentorSkill from './MentorSkill.js';
+import Province from './Province.js';
+import MentorPost from './MentorPost.js';
+import SubscriptionPlan from './SubscriptionPlan.js';
+import Subscription from './Subscription.js';
+import TransactionDetail from './TransactionDetail.js';
+import BakongPayment from './BakongPayment.js';
+import AccountHistoryLog from './AccountHistoryLog.js';
+import AccountHistory from './AccountHistory.js';
+import CommunityType from './CommunityType.js';
+import CommunityPost from './CommunityPost.js';
+import CommunityHistory from './CommunityHistory.js';
 
 // --- Associations ---
 
@@ -147,5 +147,5 @@ export {
   AccountHistory,
   CommunityType,
   CommunityPost,
-  CommunityHistory
+  CommunityHistory,
 };
