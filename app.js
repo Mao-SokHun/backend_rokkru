@@ -3,15 +3,10 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
-import 'dotenv/config';
-
-
 import dotenv from 'dotenv';
 import { sequelize } from './models/index.js';
 import setupSwagger from './config/swagger.js';
 import mentorRoutes from './routes/v1/mentors.js';
-
-
 
 dotenv.config();
 
