@@ -1,6 +1,6 @@
 //==============Start Mentors Portfolio Controller===============
 
-import MentorPortfolio from '../../models/MentorPortfolio.js';
+import MentorPortfolio from '../../models/mentorPortfolioModel.js';
 import { ok, fail } from '../../utils/mentor_system/api-response.js';
 import { parseUserID as parseUserId, assertOwner } from '../../utils/mentor_system/assert-owner.js';
 
@@ -16,7 +16,7 @@ const listPortfolio = async (request,response)=>{
             where: {mentor_id: mentorId},
             order: [['link', 'ASC']],
         });
-
+        return ok(response, items, 200);
 
     }catch(error){
         return fail (response, error.message, 500);

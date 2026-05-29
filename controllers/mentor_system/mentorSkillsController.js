@@ -59,7 +59,7 @@ const listMentorSkills = async (request, response) => {
 // end GET /mentors/skill/listbyMentor
 //....................................
 
-// start GET /mentors/skill/addskill
+// start​ POST /mentors/skill/addskill
 
 const addMentorSkill = async (request, response) => {
   try {
@@ -85,7 +85,7 @@ const addMentorSkill = async (request, response) => {
   }
 };
 
-// end GET /mentors/skill/addskill
+// end POST /mentors/skill/addskill
 //..................................
 
 // start DELETE /mentors/skill/deleteskill

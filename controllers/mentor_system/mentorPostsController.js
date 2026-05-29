@@ -20,7 +20,7 @@ const listPost = async(request, response)=>{
         const item = await MentorPost.findAll({
             where,
             include: postInclude,
-            order: [['created', 'DESC']],
+            order: [['create_date', 'DESC']],
         });
         return ok(response, item);
 
