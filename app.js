@@ -7,6 +7,14 @@ import 'dotenv/config';
 
 import { sequelize } from './models/index.js';
 import setupSwagger from './config/swagger.js';
+import dotenv from 'dotenv';
+import { sequelize } from './models/index.js';
+import setupSwagger from './config/swagger.js';
+import mentorRoutes from './routes/v1/mentors.js';
+import authRouter from './routes/v1/auth.js';
+import userTypesRouter from './routes/v1/userTypes.js';
+
+dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -51,8 +59,14 @@ app.get('/health', async (req, res) => {
     });
   }
 });
+
 // API Routes
+<<<<<<< HEAD
 import userTypesRouter from './routes/v1/userTypes.js';
+=======
+app.use('/api/v1/', mentorRoutes);
+app.use('/api/v1/auth', authRouter);
+>>>>>>> 81b7a8b (feat/05: Modify on folder mentor-system in mentorPortfolioController.js, mentorSkillsController.js, and modify on mentorController.js , create route for mentor)
 app.use('/api/v1/user-types', userTypesRouter);
 
 // Connect to Database and start server
