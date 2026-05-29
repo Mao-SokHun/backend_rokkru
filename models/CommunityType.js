@@ -1,5 +1,5 @@
-const { DataTypes } = require('sequelize');
-const sequelize = require('../config/config');
+import { DataTypes } from 'sequelize';
+import sequelize from '../config/config.js';
 
 const CommunityType = sequelize.define('CommunityType', {
   community_type_id: {
@@ -23,4 +23,4 @@ const CommunityType = sequelize.define('CommunityType', {
   timestamps: false
 });
 
-module.exports = CommunityType;
+export default CommunityType;

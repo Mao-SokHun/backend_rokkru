@@ -1,5 +1,5 @@
-const { DataTypes } = require('sequelize');
-const sequelize = require('../config/config');
+import { DataTypes } from 'sequelize';
+import sequelize from '../config/config.js';
 
 const CommunityPost = sequelize.define('CommunityPost', {
   post_com_id: {
@@ -38,4 +38,4 @@ const CommunityPost = sequelize.define('CommunityPost', {
   timestamps: false
 });
 
-module.exports = CommunityPost;
+export default CommunityPost;

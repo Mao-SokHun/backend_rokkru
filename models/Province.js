@@ -1,5 +1,5 @@
-const { DataTypes } = require('sequelize');
-const sequelize = require('../config/config');
+import { DataTypes } from 'sequelize';
+import sequelize from '../config/config.js';
 
 const Province = sequelize.define('Province', {
   province_id: {
@@ -23,4 +23,4 @@ const Province = sequelize.define('Province', {
   timestamps: false
 });
 
-module.exports = Province;
+export default Province;

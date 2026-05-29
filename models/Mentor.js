@@ -1,5 +1,5 @@
-const { DataTypes } = require('sequelize');
-const sequelize = require('../config/config');
+import { DataTypes } from 'sequelize';
+import sequelize from '../config/config.js';
 
 const Mentor = sequelize.define('Mentor', {
   user_id: {
@@ -43,4 +43,4 @@ const Mentor = sequelize.define('Mentor', {
   timestamps: false
 });
 
-module.exports = Mentor;
+export default Mentor;

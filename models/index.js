@@ -1,27 +1,27 @@
-const sequelize = require('../config/config');
+import sequelize from '../config/config.js';
 
 // Import all models
-const UserType = require('./UserType');
-const User = require('./User');
-const UserSession = require('./UserSession');
-const Admin = require('./Admin');
-const Student = require('./Student');
-const Mentor = require('./Mentor');
-const MentorPortfolio = require('./MentorPortfolio');
-const Skill = require('./Skill');
-const SubSkill = require('./SubSkill');
-const MentorSkill = require('./MentorSkill');
-const Province = require('./Province');
-const MentorPost = require('./MentorPost');
-const SubscriptionPlan = require('./SubscriptionPlan');
-const Subscription = require('./Subscription');
-const TransactionDetail = require('./TransactionDetail');
-const BakongPayment = require('./BakongPayment');
-const AccountHistoryLog = require('./AccountHistoryLog');
-const AccountHistory = require('./AccountHistory');
-const CommunityType = require('./CommunityType');
-const CommunityPost = require('./CommunityPost');
-const CommunityHistory = require('./CommunityHistory');
+import UserType from './UserType.js';
+import User from './User.js';
+import UserSession from './UserSession.js';
+import Admin from './Admin.js';
+import Student from './Student.js';
+import Mentor from './Mentor.js';
+import MentorPortfolio from './MentorPortfolio.js';
+import Skill from './Skill.js';
+import SubSkill from './SubSkill.js';
+import MentorSkill from './MentorSkill.js';
+import Province from './Province.js';
+import MentorPost from './MentorPost.js';
+import SubscriptionPlan from './SubscriptionPlan.js';
+import Subscription from './Subscription.js';
+import TransactionDetail from './TransactionDetail.js';
+import BakongPayment from './BakongPayment.js';
+import AccountHistoryLog from './AccountHistoryLog.js';
+import AccountHistory from './AccountHistory.js';
+import CommunityType from './CommunityType.js';
+import CommunityPost from './CommunityPost.js';
+import CommunityHistory from './CommunityHistory.js';
 
 // --- Associations ---
 
@@ -125,7 +125,7 @@ TransactionDetail.belongsTo(Subscription, { foreignKey: 'subscription_id' });
 User.hasMany(BakongPayment, { foreignKey: 'user_id' });
 BakongPayment.belongsTo(User, { foreignKey: 'user_id' });
 
-module.exports = {
+export {
   sequelize,
   UserType,
   User,
@@ -147,5 +147,5 @@ module.exports = {
   AccountHistory,
   CommunityType,
   CommunityPost,
-  CommunityHistory
+  CommunityHistory,
 };

@@ -1,5 +1,5 @@
-const { DataTypes } = require('sequelize');
-const sequelize = require('../config/config');
+import { DataTypes } from 'sequelize';
+import sequelize from '../config/config.js';
 
 const Admin = sequelize.define('Admin', {
   admin_id: {
@@ -26,4 +26,4 @@ const Admin = sequelize.define('Admin', {
   timestamps: false
 });
 
-module.exports = Admin;
+export default Admin;

@@ -1,5 +1,5 @@
-const { DataTypes } = require('sequelize');
-const sequelize = require('../config/config');
+import { DataTypes } from 'sequelize';
+import sequelize from '../config/config.js';
 
 const Skill = sequelize.define('Skill', {
   skill_id: {
@@ -23,4 +23,4 @@ const Skill = sequelize.define('Skill', {
   timestamps: false
 });
 
-module.exports = Skill;
+export default Skill;
