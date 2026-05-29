@@ -61,12 +61,8 @@ app.get('/health', async (req, res) => {
 });
 
 // API Routes
-<<<<<<< HEAD
 import userTypesRouter from './routes/v1/userTypes.js';
-=======
 app.use('/api/v1/', mentorRoutes);
-app.use('/api/v1/auth', authRouter);
->>>>>>> 81b7a8b (feat/05: Modify on folder mentor-system in mentorPortfolioController.js, mentorSkillsController.js, and modify on mentorController.js , create route for mentor)
 app.use('/api/v1/user-types', userTypesRouter);
 
 // Connect to Database and start server
