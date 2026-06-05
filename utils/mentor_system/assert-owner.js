@@ -6,15 +6,16 @@ function parseUserID(value) {
   return isValid ? userID : null;
 }
 
-function assertOwner(request, response, targetUserID) {
+// Requires req.user.userID from team auth middleware (not wired yet).
+function assertOwner(req, res, targetUserID) {
   const target = parseUserID(targetUserID);
   if (target === null) {
-    fail(response, 'Invalid user id', 400);
+    fail(res, 'Invalid user id', 400);
     return false;
   }
-  const isOwner = Number(request.user.userID) === target;
+  const isOwner = Number(req.user.userID) === target;
   if (!isOwner) {
-    fail(response, 'Forbidden', 403);
+    fail(res, 'Forbidden', 403);
     return false;
   }
   return true;

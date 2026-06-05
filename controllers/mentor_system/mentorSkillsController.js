@@ -21,16 +21,16 @@ const skillInclude = [
 //................................................
 
 // start GET /mentors/skill/listAllSkill
-const listSkill = async(request, response) =>{
+const listSkill = async (req, res) => {
     try{
         const skill = await Skill.findAll({
             include: [{model: SubSkill}],
             order: [['skill_name','ASC']],
         });
-        return ok(response, skill);
+        return ok(res, skill);
 
     }catch(error){
-        return fail(response, error.message, 500);
+        return fail(res, error.message, 500);
     }
 }
 // start GET /mentors/skill/listAllSkill
@@ -38,11 +38,11 @@ const listSkill = async(request, response) =>{
 
 // start GET /mentors/skill/listbyMentor
 
-const listMentorSkills = async (request, response) => {
+const listMentorSkills = async (req, res) => {
   try {
-    const userId = parseUserId(request.params.userId);
+    const userId = parseUserId(req.params.userId);
     if (userId === null) {
-        return fail(response, 'Invalid user id', 400);
+        return fail(res, 'Invalid user id', 400);
     }
     const items = await MentorSkill.findAll({
       where: { user_id: userId },
@@ -50,9 +50,9 @@ const listMentorSkills = async (request, response) => {
       order: [['ms_id', 'ASC']],
     });
 
-    return ok(response, items);
+    return ok(res, items);
   } catch (error) {
-    return fail(response, error.message, 500);
+    return fail(res, error.message, 500);
   }
 };
 
@@ -61,27 +61,27 @@ const listMentorSkills = async (request, response) => {
 
 // start​ POST /mentors/skill/addskill
 
-const addMentorSkill = async (request, response) => {
+const addMentorSkill = async (req, res) => {
   try {
-    if (!assertOwner(request, response, request.params.userId)) return;
+    if (!assertOwner(req, res, req.params.userId)) return;
 
-    const userId = parseUserId(request.params.userId);
-    const subSkillId = parseInt(request.body.sub_skill_id, 10);
+    const userId = parseUserId(req.params.userId);
+    const subSkillId = parseInt(req.body.sub_skill_id, 10);
     if (Number.isNaN(subSkillId)) {
-        return fail(response, 'sub_skill_id is required', 400);
+        return fail(res, 'sub_skill_id is required', 400);
     }
 
     const subSkill = await SubSkill.findByPk(subSkillId);
     if (!subSkill) {
-        return fail(response, 'Sub-skill not found', 404);
+        return fail(res, 'Sub-skill not found', 404);
     }
 
     const item = await MentorSkill.create({ user_id: userId, sub_skill_id: subSkillId });
     const withNames = await MentorSkill.findByPk(item.ms_id, { include: skillInclude });
 
-    return ok(response, withNames, 201);
+    return ok(res, withNames, 201);
   } catch (error) {
-    return fail(response, error.message, 500);
+    return fail(res, error.message, 500);
   }
 };
 
@@ -90,22 +90,25 @@ const addMentorSkill = async (request, response) => {
 
 // start DELETE /mentors/skill/deleteskill
 
-const deleteMentorSkill = async (request, response) => {
+const deleteMentorSkill = async (req, res) => {
     try {
-      if (!assertOwner(request, response, request.params.userId)) return;
+      if (!assertOwner(req, res, req.params.userId)) return;
   
-      const userId = parseUserId(request.params.userId);
-      const subSkillId = parseInt(request.params.subSkillId, 10);
-  
+      const userId = parseUserId(req.params.userId);
+      const subSkillId = parseInt(req.params.subSkillId, 10);
+      if (Number.isNaN(subSkillId)) {
+        return fail(res, 'Invalid sub skill id', 400);
+      }
+
       const deleted = await MentorSkill.destroy({
         where: { user_id: userId, sub_skill_id: subSkillId },
       });
       if (!deleted) {
-        return fail(response, 'Skill not found', 404);
+        return fail(res, 'Skill not found', 404);
       }
-      return ok(response, { deleted: true });
+      return ok(res, { deleted: true });
     } catch (error) {
-      return fail(response, error.message, 500);
+      return fail(res, error.message, 500);
     }
   };
 

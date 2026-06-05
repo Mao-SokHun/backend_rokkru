@@ -1,12 +1,12 @@
 import { Mentor, MentorPortfolio, MentorSkill, MentorPost } from '../../models/index.js';
 import { ok, fail } from '../../utils/mentor_system/api-response.js';
 
-const getMyAnalytics = async (request, response) => {
+const getMyAnalytics = async (req, res) => {
   try {
-    const userId = request.user.userID; 
+    const userId = req.user.userID; 
 
     const mentor = await Mentor.findByPk(userId);
-    if (!mentor) return fail(response, 'Mentor profile not found', 404);
+    if (!mentor) return fail(res, 'Mentor profile not found', 404);
 
     const [portfolioCount, skillsCount, postsCount, publishedPostsCount] = await Promise.all([
       MentorPortfolio.count({ where: { mentor_id: userId } }),
@@ -15,7 +15,7 @@ const getMyAnalytics = async (request, response) => {
       MentorPost.count({ where: { user_id: userId, status: 'published' } }),
     ]);
 
-    return ok(response, {
+    return ok(res, {
       user_id: userId,
       portfolio_count: portfolioCount,
       skills_count: skillsCount,
@@ -27,7 +27,7 @@ const getMyAnalytics = async (request, response) => {
       note: 'Wire views/sessions/earnings once source tables are connected.',
     });
   } catch (error) {
-    return fail(response, error.message, 500);
+    return fail(res, error.message, 500);
   }
 };
 

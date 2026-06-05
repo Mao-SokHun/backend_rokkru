@@ -7,71 +7,71 @@ const postInclude = [
     {model: Province},
 ];
 
-const listPost = async(request, response)=>{
+const listPost = async(req, res)=>{
     try{
-        const userId = parseUserId(request.params.userId);
+        const userId = parseUserId(req.params.userId);
         if(userId === null){
-            return fail(response, 'Invalid user id',400);
+            return fail(res, 'Invalid user id',400);
         }
         const where = {user_id: userId};
-        if(request.query.status) {
-            where.status = request.query.status;
+        if(req.query.status) {
+            where.status = req.query.status;
         }
         const item = await MentorPost.findAll({
             where,
             include: postInclude,
             order: [['create_date', 'DESC']],
         });
-        return ok(response, item);
+        return ok(res, item);
 
     }catch(error){
-        return fail(response, error.message, 500);
+        return fail(res, error.message, 500);
     }
 }
 
-const getPostById = async (request, response) =>{
+const getPostById = async (req, res) =>{
     try{
-        const postId = parseInt(request.params.postId,10);
+        const postId = parseInt(req.params.postId,10);
         if(Number.isNaN(postId)){
-            return fail(response, 'Invalid post id',400);
+            return fail(res, 'Invalid post id',400);
         }
         const post = await MentorPost.findByPk(postId, {include: postInclude});
         if(!post) {
-            return fail(response, 'Post not found', 404);
+            return fail(res, 'Post not found', 404);
         }
-        return ok(response, post);
+        return ok(res, post);
 
     }catch(error){
-        return fail(response, error.message, 500);
+        return fail(res, error.message, 500);
     }
 }
 
-const getPostByIdLegacy = async(request,response)=>{
+const getPostByIdLegacy = async(req, res)=>{
     try{
-        const postId = parseInt(request.params.postId,10);
+        const postId = parseInt(req.params.postId,10);
         if(Number.isNaN(postId)){
-            return fail(response, 'Invide post id',404);
+            return fail(res, 'Invalid post id',400);
         }
         const post = await MentorPost.findByPk(postId, {include: postInclude});
         if(!post) {
-            return fail(response, 'Post not found ',404);
+            return fail(res, 'Post not found',404);
         }
-        return ok(response, post);
+        return ok(res, post);
 
     }catch(error){
-        return fail(response, error.message, 500);
+        return fail(res, error.message, 500);
     }
 }
 
-const createPost = async (request, response) => {
+const createPost = async (req, res) => {
   try {
-    if (!assertOwner(request, response, request.params.userId)) return;
+    if (!assertOwner(req, res, req.params.userId)) return;
 
-    const userId = parseUserId(request.params.userId);
-    const { title, description, province_id, sub_skill_id, status } = request.body;
+    const userId = parseUserId(req.params.userId);
+    const { title, description, province_id, sub_skill_id, status } = req.body;
 
-    if (!title ||  !province_id  || !sub_skill_id) {
-      return fail(response, 'title, province_id, and sub_skill_id are required', 400);
+    if (!title || !province_id || !sub_skill_id) {
+      return fail(res, 'title, province_id, and sub_skill_id are required', 400);
     }
 
     const post = await MentorPost.create({
@@ -85,48 +85,52 @@ const createPost = async (request, response) => {
     });
 
     const full = await MentorPost.findByPk(post.post_id, { include: postInclude });
-    return ok(response, full, 201);
+    return ok(res, full, 201);
   } catch (error) {
-    return fail(response, error.message, 500);
+    return fail(res, error.message, 500);
   }
 };
 
-const updatePost = async (request, response) => {
+const updatePost = async (req, res) => {
   try {
-    const postId = parseInt(request.params.postId, 10);
-    if (Number.isNaN(postId)) return fail(response, 'Invalid post id', 400);
+    const postId = parseInt(req.params.postId, 10);
+    if (Number.isNaN(postId)) return fail(res, 'Invalid post id', 400);
 
     const post = await MentorPost.findByPk(postId);
-    if (!post) return fail(response, 'Post not found', 404);
-    if (!assertOwner(request, response, post.user_id)) return;
+    if (!post) return fail(res, 'Post not found', 404);
+    if (!assertOwner(req, res, post.user_id)) return;
 
     const allowedFields = ['title', 'description', 'province_id', 'sub_skill_id', 'status'];
-    const updates = { update_date: new Date() };
+    const updates = {};
     allowedFields.forEach((key) => {
-      if (request.body[key] !== undefined) updates[key] = request.body[key];
+      if (req.body[key] !== undefined) updates[key] = req.body[key];
     });
+    if (Object.keys(updates).length === 0) {
+      return fail(res, 'No fields to update', 400);
+    }
+    updates.update_date = new Date();
 
     await post.update(updates);
     const full = await MentorPost.findByPk(post.post_id, { include: postInclude });
-    return ok(response, full);
+    return ok(res, full);
   } catch (error) {
-    return fail(response, error.message, 500);
+    return fail(res, error.message, 500);
   }
 };
 
-const deletePost = async (request, response) => {
+const deletePost = async (req, res) => {
   try {
-    const postId = parseInt(request.params.postId, 10);
-    if (Number.isNaN(postId)) return fail(response, 'Invalid post id', 400);
+    const postId = parseInt(req.params.postId, 10);
+    if (Number.isNaN(postId)) return fail(res, 'Invalid post id', 400);
 
     const post = await MentorPost.findByPk(postId);
-    if (!post) return fail(response, 'Post not found', 404);
-    if (!assertOwner(request, response, post.user_id)) return;
+    if (!post) return fail(res, 'Post not found', 404);
+    if (!assertOwner(req, res, post.user_id)) return;
 
     await post.destroy();
-    return ok(response, { deleted: true });
+    return ok(res, { deleted: true });
   } catch (error) {
-    return fail(response, error.message, 500);
+    return fail(res, error.message, 500);
   }
 };
 

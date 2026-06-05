@@ -6,33 +6,33 @@ import { ok, fail } from '../../utils/mentor_system/api-response.js';
 import { parseUserID, assertOwner } from '../../utils/mentor_system/assert-owner.js';
 
 // start build list and search query from query string
-function buildListQuery(request) {
-  // const page = Math.max(1, parseInt(request.query.page, 10)  || 1);
-  // const limit = Math.max(1, parseInt(request.query.limit, 10)  || 10);
+function buildListQuery(req) {
+  // const page = Math.max(1, parseInt(req.query.page, 10)  || 1);
+  // const limit = Math.max(1, parseInt(req.query.limit, 10)  || 10);
   // const offset = (page - 1) * limit;
-  // const searchText = (request.query.q || '').trim();
-  // const minExperience = parseInt(request.query.minExperience,10);
-  // const skillId = parseInt(request.query.skillId,10);
-  // const subSkillId = parseInt(request.query.subSkillId,10);
+  // const searchText = (req.query.q || '').trim();
+  // const minExperience = parseInt(req.query.minExperience,10);
+  // const skillId = parseInt(req.query.skillId,10);
+  // const subSkillId = parseInt(req.query.subSkillId,10);
 
-  const page = Math.max(1, parseInt(request.query.page, 10) || 1);
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
   const limit = Math.min(
     50,
-    Math.max(1, parseInt(request.query.limit, 10) || 10),
+    Math.max(1, parseInt(req.query.limit, 10) || 10),
   );
   const offset = (page - 1) * limit;
-  const searchText = (request.query.q || "").trim();
+  const searchText = (req.query.q || "").trim();
   const skillId =
-    request.query.skillId !== undefined
-      ? parseInt(request.query.skillId, 10)
+    req.query.skillId !== undefined
+      ? parseInt(req.query.skillId, 10)
       : null;
   const subSkillId =
-    request.query.subSkillId !== undefined
-      ? parseInt(request.query.subSkillId, 10)
+    req.query.subSkillId !== undefined
+      ? parseInt(req.query.subSkillId, 10)
       : null;
   const minExperience =
-    request.query.minExperience !== undefined
-      ? parseInt(request.query.minExperience, 10)
+    req.query.minExperience !== undefined
+      ? parseInt(req.query.minExperience, 10)
       : null;
 
   const where = {};
@@ -85,10 +85,10 @@ function buildListQuery(request) {
 //....................................................
 
 // start GET /mentors - paginated list
-const listMentors = async (request, response) => {
+const listMentors = async (req, res) => {
   try {
     const { page, limit, offset, where, include, order } =
-      buildListQuery(request);
+      buildListQuery(req);
     const { rows, count } = await Mentor.findAndCountAll({
       where,
       include,
@@ -98,9 +98,9 @@ const listMentors = async (request, response) => {
       offset,
       order,
     });
-    return ok(response, { item: rows, total: count, page, limit });
+    return ok(res, { item: rows, total: count, page, limit });
   } catch (error) {
-    return fail(response, error.message, 500);
+    return fail(res, error.message, 500);
   }
 };
 // end GET /mentors - paginated list
@@ -108,8 +108,8 @@ const listMentors = async (request, response) => {
 
 // start GET /mentors/search -same filters list use export from listMentors
 
-const searchMentors = async (request, response) => {
-  return listMentors(request, response);
+const searchMentors = async (req, res) => {
+  return listMentors(req, res);
 };
 
 // end GET /mentors/search -same filters list
@@ -117,19 +117,19 @@ const searchMentors = async (request, response) => {
 
 // start GET /mentors/useId for one profile
 
-const getMentorById = async (request, response) => {
+const getMentorById = async (req, res) => {
   try {
-    const userId = parseUserID(request.params.userId);
+    const userId = parseUserID(req.params.userId);
     if (userId === null) {
-      return fail(response, "Invalid user id", 400);
+      return fail(res, "Invalid user id", 400);
     }
     const mentor = await Mentor.findByPk(userId);
     if (!mentor) {
-      return fail(response, "Mentor not found", 400);
+      return fail(res, "Mentor not found", 400);
     }
-    return ok(response, mentor);
+    return ok(res, mentor);
   } catch (error) {
-    return fail(response, error.message, 500);
+    return fail(res, error.message, 500);
   }
 };
 
@@ -138,15 +138,15 @@ const getMentorById = async (request, response) => {
 
 // start GET /mentors/me - logged-in mentor row
 
-const getMyMentor = async (request, response) => {
+const getMyMentor = async (req, res) => {
   try {
-    const mentor = await Mentor.findByPk(request.user.userId);
+    const mentor = await Mentor.findByPk(req.user.userID);
     if (!mentor) {
-      return fail(response, "Mentor profile not found", 400);
+      return fail(res, "Mentor profile not found", 400);
     }
-    return ok(response, mentor);
+    return ok(res, mentor);
   } catch (error) {
-    return fail(response, error.message, 500);
+    return fail(res, error.message, 500);
   }
 };
 
@@ -155,12 +155,12 @@ const getMyMentor = async (request, response) => {
 
 // start POST /mentors - CREATE profile mentor for JWT user
 
-const createMentor = async (request, response) => {
+const createMentor = async (req, res) => {
   try {
-    const userID = request(request.user.userID);
+    const userID = req.user.userID;
     const exists = await Mentor.findByPk(userID);
     if (exists) {
-      return fail(response, "Mentor profile already exists", 400);
+      return fail(res, "Mentor profile already exists", 400);
     }
     const {
       firstname,
@@ -171,26 +171,10 @@ const createMentor = async (request, response) => {
       experience_years,
       description,
       profile_picture,
-    } = request.body;
-  } catch (error) {
-    return fail(response, error.message, 500);
-  }
-};
+    } = req.body;
 
-// end POST /mentors - create profile mentor for JWT user
-//.......................................................
-
-// start PUT /mentors/userId owner only UPDATE
-
-const updateMentor = async (request, response) => {
-  try {
-    if (!assertOwner(request, response, request.params.userID)) return;
-    const userId = parseInt(request.params.userID);
-    const mentor = await Mentor.findByPk(userId);
-    if (!mentor) {
-      return fail(response, "Mentor not found", 400);
-    }
-    const allowedFields = [
+    const mentor = await Mentor.create({
+      user_id: userID,
       firstname,
       lastname,
       gender,
@@ -199,20 +183,50 @@ const updateMentor = async (request, response) => {
       experience_years,
       description,
       profile_picture,
+      create_date: new Date(),
+    });
+    return ok(res, mentor, 201);
+  } catch (error) {
+    return fail(res, error.message, 500);
+  }
+};
+
+// end POST /mentors - create profile mentor for JWT user
+//.......................................................
+
+// start PUT /mentors/userId owner only UPDATE
+
+const updateMentor = async (req, res) => {
+  try {
+    if (!assertOwner(req, res, req.params.userId)) return;
+    const userId = parseInt(req.params.userId, 10);
+    const mentor = await Mentor.findByPk(userId);
+    if (!mentor) {
+      return fail(res, "Mentor not found", 400);
+    }
+    const allowedFields = [
+      "firstname",
+      "lastname",
+      "gender",
+      "phone_number",
+      "address",
+      "experience_years",
+      "description",
+      "profile_picture",
     ];
 
     const updates = {};
     allowedFields.forEach((key) => {
-      if (request.body[key] !== undefined) {
-        updates[key] = request.body[key];
+      if (req.body[key] !== undefined) {
+        updates[key] = req.body[key];
       }
     });
-    updates.update_date = new Data();
+    updates.update_date = new Date();
 
     await mentor.update(updates);
-    return ok(response, mentor);
+    return ok(res, mentor);
   } catch (error) {
-    return fail(response, error.message, 500);
+    return fail(res, error.message, 500);
   }
 };
 
@@ -221,21 +235,21 @@ const updateMentor = async (request, response) => {
 
 // start DELETE /mentors/userId owner only
 
-const deleteMentor = async (request, response) => {
+const deleteMentor = async (req, res) => {
   try {
-    if (!assertOwner(request, response, request.params.userID)) {
+    if (!assertOwner(req, res, req.params.userId)) {
       return;
     }
 
-    const userId = parseInt(request.params.userID);
-    const Mentor = await Mentor.findByPk(userId);
-    if (!Mentor) {
-      return fail(response, "Mentor not found", 404);
+    const userId = parseInt(req.params.userId, 10);
+    const mentor = await Mentor.findByPk(userId);
+    if (!mentor) {
+      return fail(res, "Mentor not found", 404);
     }
     await mentor.destroy();
-    return ok(response, { delete: true });
+    return ok(res, { delete: true });
   } catch (error) {
-    return fail(response, error.message, 500);
+    return fail(res, error.message, 500);
   }
 };
 

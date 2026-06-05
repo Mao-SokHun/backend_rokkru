@@ -1,25 +1,25 @@
 //==============Start Mentors Portfolio Controller===============
 
-import MentorPortfolio from '../../models/mentorPortfolioModel.js';
+import { MentorPortfolio } from '../../models/index.js';
 import { ok, fail } from '../../utils/mentor_system/api-response.js';
 import { parseUserID as parseUserId, assertOwner } from '../../utils/mentor_system/assert-owner.js';
 
 // start GET /motors/userId/portfolio
 
-const listPortfolio = async (request,response)=>{
+const listPortfolio = async (req, res) => {
     try{
-        const mentorId = parseUserId(request.params.userId);
+        const mentorId = parseUserId(req.params.userId);
         if(mentorId === null){
-            return fail(response, 'Invalid user id', 400);
+            return fail(res, 'Invalid user id', 400);
         }
         const items = await MentorPortfolio.findAll({
             where: {mentor_id: mentorId},
             order: [['link', 'ASC']],
         });
-        return ok(response, items, 200);
+        return ok(res, items, 200);
 
     }catch(error){
-        return fail (response, error.message, 500);
+        return fail(res, error.message, 500);
     }
 };
 
@@ -28,21 +28,23 @@ const listPortfolio = async (request,response)=>{
 
 // start POST /motors/userId/portfolio - JSON body
 
-const creatPortfolio = async (request, response)=>{
+const creatPortfolio = async (req, res) => {
     try{
-        if(!assertOwner(request, response, request.params.userId)){
+        if(!assertOwner(req, res, req.params.userId)){
             return;
         }
+        const mentorId = parseUserId(req.params.userId);
+        const { link, link_tag } = req.body;
         const item = await MentorPortfolio.create({
             mentor_id: mentorId,
             link,
             link_tag: link_tag || null,
 
         });
-        return ok(response, item , 201)
+        return ok(res, item , 201)
 
     }catch(error){
-        return fail(response, error.message, 500);
+        return fail(res, error.message, 500);
     }
 
 }
@@ -51,40 +53,39 @@ const creatPortfolio = async (request, response)=>{
 //..................................
 
 // start PATCH /mentors/:userId/portfolio/:link
-const updatePortfolio = async (request, response) => {
+const updatePortfolio = async (req, res) => {
   try {
-    if (!assertOwner(request, response, request.params.userId)) {
+    if (!assertOwner(req, res, req.params.userId)) {
       return;
     }
-    const mentorId = parseUserId(request.params.userId);
+    const mentorId = parseUserId(req.params.userId);
     if (mentorId === null) {
-      return fail(response, 'Invalid user id', 400);
+      return fail(res, 'Invalid user id', 400);
     }
 
-    const link = decodeURIComponent(request.params.link);
+    const link = decodeURIComponent(req.params.link);
     const item = await MentorPortfolio.findOne({
       where: { mentor_id: mentorId, link },
     });
     if (!item) {
-      return fail(response, 'Portfolio item not found', 404);
+      return fail(res, 'Portfolio item not found', 404);
     }
 
-    if (request.body.link !== undefined && request.body.link !== link) {
-      return fail(
-        response,
+    if (req.body.link !== undefined && req.body.link !== link) {
+      return fail(res,
         'To change the URL, delete this item and create a new one',
         400
       );
     }
 
-    if (request.body.link_tag === undefined) {
-      return fail(response, 'No fields to update', 400);
+    if (req.body.link_tag === undefined) {
+      return fail(res, 'No fields to update', 400);
     }
 
-    await item.update({ link_tag: request.body.link_tag });
-    return ok(response, item);
+    await item.update({ link_tag: req.body.link_tag });
+    return ok(res, item);
   } catch (error) {
-    return fail(response, error.message, 500);
+    return fail(res, error.message, 500);
   }
 };
 
@@ -93,25 +94,25 @@ const updatePortfolio = async (request, response) => {
 
 // start DELETE /motors/userId/portfolio/link
 
-const deletePortfolio = async(request, response)=>{
+const deletePortfolio = async (req, res) => {
     try{
-        if(!assertOwner(request,response,request.params.userId)){
+        if(!assertOwner(req, res, req.params.userId)){
             return;
         }
-        const mentorId = parseUserId(request.params.userId);
-        const link = decodeURIComponent(request.params.link);
+        const mentorId = parseUserId(req.params.userId);
+        const link = decodeURIComponent(req.params.link);
         const deleted = await MentorPortfolio.destroy({
             where: {
                 mentor_id: mentorId, link
             },
         });
         if(!deleted){
-            return fail(response, 'Portfolio item not found', 404);
+            return fail(res, 'Portfolio item not found', 404);
         }
-        return ok(response, {deleted: true});
+        return ok(res, {deleted: true});
         
     }catch(error){
-        return fail (response, error.message, 500);
+        return fail(res, error.message, 500);
     }
 }
 

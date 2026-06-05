@@ -1,9 +1,9 @@
-function ok(response, data, status = 200) {
-  return response.status(status).json({ success: true, data });
+function ok(res, data, status = 200) {
+  return res.status(status).json({ success: true, data });
 }
 
-function fail(response, message, status = 400) {
-  return response.status(status).json({ success: false, error: message });
+function fail(res, message, status = 400) {
+  return res.status(status).json({ success: false, error: message });
 }
 
 export { ok, fail };
