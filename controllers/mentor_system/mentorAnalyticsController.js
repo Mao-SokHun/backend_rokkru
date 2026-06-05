@@ -1,5 +1,5 @@
 import { Mentor, MentorPortfolio, MentorSkill, MentorPost } from '../../models/index.js';
-import { ok, fail } from '../../utils/mentor_system/api-response.js';
+import { ok, fail } from '../../utils/mentor_system/apiResponse.js';
 
 const getMyAnalytics = async (req, res) => {
   try {

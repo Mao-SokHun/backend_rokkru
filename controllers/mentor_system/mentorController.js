@@ -2,8 +2,8 @@
 
 import { Op } from 'sequelize';
 import { Mentor, MentorSkill, SubSkill } from '../../models/index.js';
-import { ok, fail } from '../../utils/mentor_system/api-response.js';
-import { parseUserID, assertOwner } from '../../utils/mentor_system/assert-owner.js';
+import { ok, fail } from '../../utils/mentor_system/apiResponse.js';
+import { parseUserID, assertOwner } from '../../utils/mentor_system/assertOwner.js';
 
 // start build list and search query from query string
 function buildListQuery(req) {

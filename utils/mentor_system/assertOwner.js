@@ -1,4 +1,4 @@
-import { fail } from './api-response.js';
+import { fail } from './apiResponse.js';
 
 function parseUserID(value) {
   const userID = parseInt(value, 10);

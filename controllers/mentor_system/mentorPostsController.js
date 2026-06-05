@@ -1,6 +1,6 @@
 import { MentorPost, SubSkill, Province } from '../../models/index.js';
-import { ok, fail } from '../../utils/mentor_system/api-response.js';
-import { parseUserID as parseUserId, assertOwner } from '../../utils/mentor_system/assert-owner.js';
+import { ok, fail } from '../../utils/mentor_system/apiResponse.js';
+import { parseUserID as parseUserId, assertOwner } from '../../utils/mentor_system/assertOwner.js';
 
 const postInclude = [
     {model: SubSkill},
