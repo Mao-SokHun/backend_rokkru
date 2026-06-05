@@ -22,8 +22,12 @@ import AccountHistory from './accountHistoryModel.js';
 import CommunityType from './communityTypeModel.js';
 import CommunityPost from './communityPostModel.js';
 import CommunityHistory from './communityHistoryModel.js';
-
+import OTP from './otpModel.js';
 // --- Associations ---
+
+// User <-> OTP (One-to-Many)
+User.hasMany(OTP, { foreignKey: 'user_id' });
+OTP.belongsTo(User, { foreignKey: 'user_id' });
 
 // UserType <-> User (One-to-Many)
 UserType.hasMany(User, { foreignKey: 'user_type_id' });
@@ -148,4 +152,5 @@ export {
   CommunityType,
   CommunityPost,
   CommunityHistory,
+  OTP,
 };

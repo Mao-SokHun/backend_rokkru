@@ -9,6 +9,8 @@ import setupSwagger from './config/swagger.js';
 import mentorRoutes from './routes/v1/mentors.js';
 
 dotenv.config();
+import authRoutes from './routes/v1/auth/auth.js';
+import userTypesRouter from './routes/v1/userTypes.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -19,8 +21,8 @@ setupSwagger(app);
 // Standard Security & Utility Middlewares
 app.use(helmet());
 app.use(cors({
-  origin: '*', // Adjust to specific frontend domains if necessary
-  credentials: true
+  origin: 'http://localhost:5173', // Adjust to specific frontend domains if necessary
+  credentials: true,
 }));
 app.use(morgan('dev'));
 app.use(express.json());
@@ -58,6 +60,9 @@ app.get('/health', async (req, res) => {
 import userTypesRouter from './routes/v1/userTypes.js';
 app.use('/api/v1/', mentorRoutes);
 app.use('/api/v1/user-types', userTypesRouter);
+
+// Auth
+app.use('/api/v1/auth', authRoutes);
 
 // Connect to Database and start server
 async function startServer() {
