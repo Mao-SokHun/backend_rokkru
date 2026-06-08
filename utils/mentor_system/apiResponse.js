@@ -1,3 +1,4 @@
+// ============= Start api response helpers =============
 function ok(res, data, status = 200) {
   return res.status(status).json({ success: true, data });
 }
@@ -7,3 +8,4 @@ function fail(res, message, status = 400) {
 }
 
 export { ok, fail };
+// ============= End api response helpers =============

@@ -23,7 +23,12 @@ import CommunityType from './communityTypeModel.js';
 import CommunityPost from './communityPostModel.js';
 import CommunityHistory from './communityHistoryModel.js';
 import OTP from './otpModel.js';
+import MentorExperience from './mentorExperienceModel.js';
 // --- Associations ---
+
+// Mentor <-> MentorExperience (One-to-Many)
+Mentor.hasMany(MentorExperience, { foreignKey: 'mentor_id' });
+MentorExperience.belongsTo(Mentor, { foreignKey: 'mentor_id' });
 
 // User <-> OTP (One-to-Many)
 User.hasMany(OTP, { foreignKey: 'user_id' });
@@ -153,4 +158,5 @@ export {
   CommunityPost,
   CommunityHistory,
   OTP,
+  MentorExperience,
 };

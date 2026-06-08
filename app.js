@@ -6,7 +6,7 @@ import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
 import { sequelize } from './models/index.js';
 import setupSwagger from './config/swagger.js';
-import mentorRoutes from './routes/v1/mentors.js';
+import mentorRoutes from './routes/v1/mentor/mentors.js';
 
 dotenv.config();
 import authRoutes from './routes/v1/auth/auth.js';

@@ -25,6 +25,11 @@ const Mentor = sequelize.define('Mentor', {
   experience_years: {
     type: DataTypes.INTEGER
   },
+  profile_view_count: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    defaultValue: 0,
+  },
   description: {
     type: DataTypes.TEXT
   },
