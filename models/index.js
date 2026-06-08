@@ -42,6 +42,14 @@ User.belongsTo(UserType, { foreignKey: 'user_type_id' });
 User.hasOne(Admin, { foreignKey: 'user_id' });
 Admin.belongsTo(User, { foreignKey: 'user_id' });
 
+// Province <-> Student (One-to-Many)
+Province.hasMany(Student, { foreignKey: 'address' });
+Student.belongsTo(Province, { foreignKey: 'address' });
+
+// Province <-> Mentor (One-to-Many)
+Province.hasMany(Mentor, { foreignKey: 'address' });
+Mentor.belongsTo(Province, { foreignKey: 'address' });
+
 // User <-> Student (One-to-One)
 User.hasOne(Student, { foreignKey: 'user_id' });
 Student.belongsTo(User, { foreignKey: 'user_id' });
@@ -105,6 +113,10 @@ SubSkill.belongsTo(Skill, { foreignKey: 'skill_id' });
 // SubSkill <-> MentorSkill (One-to-Many)
 SubSkill.hasMany(MentorSkill, { foreignKey: 'sub_skill_id' });
 MentorSkill.belongsTo(SubSkill, { foreignKey: 'sub_skill_id' });
+
+// Skill <-> MentorSkill (One-to-Many)
+Skill.hasMany(MentorSkill, { foreignKey: 'skill_id' });
+MentorSkill.belongsTo(Skill, { foreignKey: 'skill_id' });
 
 // SubSkill <-> MentorPost (One-to-Many)
 SubSkill.hasMany(MentorPost, { foreignKey: 'sub_skill_id' });

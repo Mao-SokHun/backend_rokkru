@@ -20,7 +20,7 @@ const Mentor = sequelize.define('Mentor', {
     type: DataTypes.STRING(100)
   },
   address: {
-    type: DataTypes.STRING(255)
+    type: DataTypes.INTEGER,
   },
   experience_years: {
     type: DataTypes.INTEGER
