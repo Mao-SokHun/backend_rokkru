@@ -10,7 +10,6 @@ import mentorRoutes from './routes/v1/mentor/mentors.js';
 
 dotenv.config();
 import authRoutes from './routes/v1/auth/auth.js';
-import userTypesRouter from './routes/v1/userTypes.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
