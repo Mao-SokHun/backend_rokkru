@@ -25,9 +25,6 @@ const Student = sequelize.define('Student', {
   description: {
     type: DataTypes.STRING(200)
   },
-  address: {
-    type: DataTypes.INTEGER,
-  },
   create_date: {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW

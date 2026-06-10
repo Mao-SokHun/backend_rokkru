@@ -43,12 +43,12 @@ User.hasOne(Admin, { foreignKey: 'user_id' });
 Admin.belongsTo(User, { foreignKey: 'user_id' });
 
 // Province <-> Student (One-to-Many)
-Province.hasMany(Student, { foreignKey: 'address' });
-Student.belongsTo(Province, { foreignKey: 'address' });
+Province.hasMany(Student, { foreignKey: 'province_id' });
+Student.belongsTo(Province, { foreignKey: 'province_id' });
 
 // Province <-> Mentor (One-to-Many)
-Province.hasMany(Mentor, { foreignKey: 'address' });
-Mentor.belongsTo(Province, { foreignKey: 'address' });
+Province.hasMany(Mentor, { foreignKey: 'province_id' });
+Mentor.belongsTo(Province, { foreignKey: 'province_id' });
 
 // User <-> Student (One-to-One)
 User.hasOne(Student, { foreignKey: 'user_id' });
