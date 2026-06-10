@@ -1,139 +1,75 @@
-// ============= Start mentors controller =============
-
 import path from 'path';
 import fs from 'fs/promises';
-import { Op } from 'sequelize';
-import {
-  Mentor,
-  MentorSkill,
-  MentorPortfolio,
-  MentorPost,
-  MentorExperience,
-  SubSkill,
-  Skill,
-} from '../../models/index.js';
-import { SKILL_ATTRS, SUB_SKILL_ATTRS } from '../../utils/mentor_system/skillDisplayName.js';
+import { Mentor, Province } from '../../models/index.js';
 import { ok, fail } from '../../utils/mentor_system/apiResponse.js';
 import { parseUserID, assertOwner } from '../../utils/mentor_system/assertOwner.js';
 import { getAuthUserId } from '../../utils/mentor_system/getAuthUserId.js';
-import { profilePictureUploadDir } from '../../middleware/mentor_system/profilePictureUpload.js';
-import { portfolioUploadDir } from '../../middleware/mentor_system/portfolioUpload.js';
+import { buildMentorListQuery } from '../../utils/mentor_system/mentorListQuery.js';
+import { deleteMentorRelatedData } from '../../utils/mentor_system/mentorDeleteHelpers.js';
 import {
-  getAttachmentsFromItem,
-  deletePortfolioFilesForItem,
-} from '../../utils/mentor_system/portfolioHelpers.js';
+  buildProfilePictureUrl,
+  removeStoredProfilePicture,
+  resolveProfilePicturePath,
+} from '../../utils/mentor_system/profilePictureHelpers.js';
 
-function buildProfilePictureUrl(req, userId, filename) {
-  const host = req.get('host') || 'localhost:3000';
-  const protocol = req.protocol || 'http';
-  const safeName = encodeURIComponent(String(filename ?? ''));
-  return `${protocol}://${host}/api/v1/profile-pictures/${userId}/${safeName}`;
+const MENTOR_WRITABLE_FIELDS = [
+  'firstname',
+  'lastname',
+  'gender',
+  'phone_number',
+  'province_id',
+  'experience_years',
+  'description',
+  'profile_picture',
+];
+
+const MENTOR_CREATE_FIELDS = MENTOR_WRITABLE_FIELDS;
+
+const MENTOR_READ_INCLUDE = [
+  { model: Province, attributes: ['province_id', 'province_name'] },
+];
+
+function pickBodyFields(body, fields) {
+  const picked = {};
+  for (const key of fields) {
+    if (body[key] !== undefined) picked[key] = body[key];
+  }
+  return picked;
 }
 
-function filenameFromProfilePictureUrl(stored) {
-  const text = String(stored ?? '').trim();
-  if (!text) return null;
-  const match = text.match(/\/profile-pictures\/\d+\/([^/?#]+)/i);
-  if (!match) return null;
-  try {
-    return path.basename(decodeURIComponent(match[1]));
-  } catch {
-    return path.basename(match[1]);
-  }
+function parseOptionalIntField(value) {
+  if (value === undefined) return undefined;
+  if (value === null || value === '') return null;
+  const parsed = parseInt(value, 10);
+  return Number.isNaN(parsed) ? null : parsed;
 }
 
-async function removeStoredProfilePicture(userId, storedUrl) {
-  const filename = filenameFromProfilePictureUrl(storedUrl);
-  if (!filename || !/^[\w.-]+$/.test(filename)) return;
-  const filePath = path.join(profilePictureUploadDir(userId), filename);
-  try {
-    await fs.unlink(filePath);
-  } catch {
-    /* ignore missing file */
+function normalizeMentorBody(body, fields) {
+  const picked = pickBodyFields(body, fields);
+  if (picked.province_id !== undefined) {
+    picked.province_id = parseOptionalIntField(picked.province_id);
   }
+  if (picked.experience_years !== undefined) {
+    picked.experience_years = parseOptionalIntField(picked.experience_years);
+  }
+  return picked;
 }
 
-// Start build list and search query
-function buildListQuery(req) {
-
-  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-  const limit = Math.min(
-    50,
-    Math.max(1, parseInt(req.query.limit, 10) || 10),
-  );
-  const offset = (page - 1) * limit;
-  const searchText = (req.query.q || "").trim();
-  const skillId =
-    req.query.skillId !== undefined
-      ? parseInt(req.query.skillId, 10)
-      : null;
-  const subSkillId =
-    req.query.subSkillId !== undefined
-      ? parseInt(req.query.subSkillId, 10)
-      : null;
-  const minExperience =
-    req.query.minExperience !== undefined
-      ? parseInt(req.query.minExperience, 10)
-      : null;
-
-  const where = {};
-  if (searchText) {
-    where[Op.or] = [
-      { firstname: { [Op.iLike]: `%${searchText}%` } },
-      { lastname: { [Op.iLike]: `%${searchText}%` } },
-      { description: { [Op.iLike]: `%${searchText}%` } },
-    ];
-  }
-  if (minExperience !== null && !Number.isNaN(minExperience)) {
-    where.experience_years = { [Op.gte]: minExperience };
-  }
-
-  const include = [];
-  const subSkillInclude = {
-    model: SubSkill,
-    attributes: SUB_SKILL_ATTRS,
-    include: [
-      {
-        model: Skill,
-        attributes: SKILL_ATTRS,
-      },
-    ],
-  };
-
-  const mentorSkillWhere = {};
-  if (skillId !== null && !Number.isNaN(skillId)) {
-    mentorSkillWhere.skill_id = skillId;
-  }
-  if (subSkillId !== null && !Number.isNaN(subSkillId)) {
-    mentorSkillWhere.sub_skill_id = subSkillId;
-  }
-
-  include.push({
-    model: MentorSkill,
-    required: Object.keys(mentorSkillWhere).length > 0,
-    where: Object.keys(mentorSkillWhere).length > 0 ? mentorSkillWhere : undefined,
-    include: [
-      {
-        model: Skill,
-        attributes: SKILL_ATTRS,
-      },
-      subSkillInclude,
-    ],
+async function findMentorByUserId(userId, { includeProvince = false } = {}) {
+  if (userId === null) return { error: 'Invalid user id', status: 400 };
+  const mentor = await Mentor.findByPk(userId, {
+    include: includeProvince ? MENTOR_READ_INCLUDE : undefined,
   });
-
-  const order = [["user_id", "ASC"]];
-  return { page, limit, offset, where, include, order };
+  if (!mentor) return { error: 'Mentor not found', status: 404 };
+  return { mentor };
 }
-// End build list and search query
 
-// Start GET /mentors - paginated list
 const listMentors = async (req, res) => {
   try {
-    const { page, limit, offset, where, include, order } =
-      buildListQuery(req);
+    const { page, limit, offset, where, include, order } = buildMentorListQuery(req);
     const { rows, count } = await Mentor.findAndCountAll({
       where,
-      include,
+      include: [...include, ...MENTOR_READ_INCLUDE],
       distinct: true,
       subQuery: false,
       limit,
@@ -145,78 +81,45 @@ const listMentors = async (req, res) => {
     return fail(res, error.message, 500);
   }
 };
-// End GET /mentors - paginated list
 
-// Start GET /mentors/search
-const searchMentors = async (req, res) => {
-  return listMentors(req, res);
-};
-// End GET /mentors/search
+const searchMentors = listMentors;
 
-// Start GET /mentors/:userId
 const getMentorById = async (req, res) => {
   try {
-    const userId = parseUserID(req.params.userId);
-    if (userId === null) {
-      return fail(res, "Invalid user id", 400);
-    }
-    const mentor = await Mentor.findByPk(userId);
-    if (!mentor) {
-      return fail(res, "Mentor not found", 400);
-    }
-    return ok(res, mentor);
+    const result = await findMentorByUserId(parseUserID(req.params.userId), {
+      includeProvince: true,
+    });
+    if (result.error) return fail(res, result.error, result.status);
+    return ok(res, result.mentor);
   } catch (error) {
     return fail(res, error.message, 500);
   }
 };
-// End GET /mentors/:userId
 
-// Start GET /mentors/me
 const getMyMentor = async (req, res) => {
   try {
     const userId = getAuthUserId(req);
     if (userId === null) return fail(res, 'Unauthorized', 401);
-    const mentor = await Mentor.findByPk(userId);
-    if (!mentor) {
-      return fail(res, "Mentor profile not found", 400);
-    }
+
+    const mentor = await Mentor.findByPk(userId, { include: MENTOR_READ_INCLUDE });
+    if (!mentor) return fail(res, 'Mentor profile not found', 404);
     return ok(res, mentor);
   } catch (error) {
     return fail(res, error.message, 500);
   }
 };
-// End GET /mentors/me
 
-// Start POST /mentors
 const createMentor = async (req, res) => {
   try {
-    const userID = getAuthUserId(req);
-    if (userID === null) return fail(res, 'Unauthorized', 401);
-    const exists = await Mentor.findByPk(userID);
-    if (exists) {
-      return fail(res, "Mentor profile already exists", 400);
+    const userId = getAuthUserId(req);
+    if (userId === null) return fail(res, 'Unauthorized', 401);
+    if (await Mentor.findByPk(userId)) {
+      return fail(res, 'Mentor profile already exists', 400);
     }
-    const {
-      firstname,
-      lastname,
-      gender,
-      phone_number,
-      address,
-      experience_years,
-      description,
-      profile_picture,
-    } = req.body;
 
     const mentor = await Mentor.create({
-      user_id: userID,
-      firstname,
-      lastname,
-      gender,
-      phone_number,
-      address,
-      experience_years,
-      description,
-      profile_picture,
+      user_id: userId,
+      ...normalizeMentorBody(req.body, MENTOR_CREATE_FIELDS),
       create_date: new Date(),
     });
     return ok(res, mentor, 201);
@@ -224,84 +127,36 @@ const createMentor = async (req, res) => {
     return fail(res, error.message, 500);
   }
 };
-// End POST /mentors
 
-// Start PUT /mentors/:userId
 const updateMentor = async (req, res) => {
   try {
     if (!assertOwner(req, res, req.params.userId)) return;
-    const userId = parseInt(req.params.userId, 10);
-    const mentor = await Mentor.findByPk(userId);
-    if (!mentor) {
-      return fail(res, "Mentor not found", 400);
+
+    const userId = parseUserID(req.params.userId);
+    const result = await findMentorByUserId(userId);
+    if (result.error) return fail(res, result.error, result.status);
+
+    const updates = normalizeMentorBody(req.body, MENTOR_WRITABLE_FIELDS);
+    if (Object.keys(updates).length === 0) {
+      return fail(res, 'No fields to update', 400);
     }
-    const allowedFields = [
-      "firstname",
-      "lastname",
-      "gender",
-      "phone_number",
-      "address",
-      "experience_years",
-      "description",
-      "profile_picture",
-    ];
-
-    const updates = {};
-    allowedFields.forEach((key) => {
-      if (req.body[key] !== undefined) {
-        updates[key] = req.body[key];
-      }
-    });
     updates.update_date = new Date();
-
-    await mentor.update(updates);
-    return ok(res, mentor);
+    await result.mentor.update(updates);
+    await result.mentor.reload({ include: MENTOR_READ_INCLUDE });
+    return ok(res, result.mentor);
   } catch (error) {
     return fail(res, error.message, 500);
   }
 };
-// End PUT /mentors/:userId
 
-async function removeUploadDir(dirPath) {
-  try {
-    await fs.rm(dirPath, { recursive: true, force: true });
-  } catch {
-    /* ignore missing dir */
-  }
-}
-
-/** Delete related mentor rows and uploaded files before removing mentor profile. */
-async function deleteMentorRelatedData(userId, mentor) {
-  const portfolioItems = await MentorPortfolio.findAll({ where: { mentor_id: userId } });
-  for (const item of portfolioItems) {
-    const files = getAttachmentsFromItem(item);
-    await deletePortfolioFilesForItem(userId, item.link, files);
-  }
-  await MentorPortfolio.destroy({ where: { mentor_id: userId } });
-  await removeUploadDir(portfolioUploadDir(userId));
-
-  await MentorSkill.destroy({ where: { user_id: userId } });
-  await MentorPost.destroy({ where: { user_id: userId } });
-  await MentorExperience.destroy({ where: { mentor_id: userId } });
-
-  if (mentor.profile_picture) {
-    await removeStoredProfilePicture(userId, mentor.profile_picture);
-  }
-  await removeUploadDir(profilePictureUploadDir(userId));
-}
-
-// Start DELETE /mentors/:userId
 const deleteMentor = async (req, res) => {
   try {
-    if (!assertOwner(req, res, req.params.userId)) {
-      return;
-    }
+    if (!assertOwner(req, res, req.params.userId)) return;
 
-    const userId = parseInt(req.params.userId, 10);
+    const userId = parseUserID(req.params.userId);
     const mentor = await Mentor.findByPk(userId);
-    if (!mentor) {
-      return fail(res, "Mentor not found", 404);
-    }
+    if (!mentor) return fail(res, 'Mentor not found', 404);
+
     await deleteMentorRelatedData(userId, mentor);
     await mentor.destroy();
     return ok(res, { delete: true });
@@ -309,39 +164,32 @@ const deleteMentor = async (req, res) => {
     return fail(res, error.message, 500);
   }
 };
-// End DELETE /mentors/:userId
 
-// ============= Start profile picture =============
 const serveProfilePicture = async (req, res) => {
   try {
     const userId = parseUserID(req.params.userId);
     if (userId === null) return fail(res, 'Invalid user id', 400);
 
-    const filename = path.basename(decodeURIComponent(req.params.filename ?? ''));
-    if (!filename || !/^[\w.-]+$/.test(filename)) {
-      return fail(res, 'Invalid file name', 400);
-    }
+    const resolved = resolveProfilePicturePath(userId, req.params.filename);
+    if (resolved.error) return fail(res, resolved.error, 400);
 
-    const filePath = path.join(profilePictureUploadDir(userId), filename);
     try {
-      await fs.access(filePath);
+      await fs.access(resolved.filePath);
     } catch {
       return fail(res, 'File not found', 404);
     }
 
-    return res.sendFile(path.resolve(filePath));
+    return res.sendFile(path.resolve(resolved.filePath));
   } catch (error) {
     return fail(res, error.message, 500);
   }
 };
 
 const uploadProfilePicture = async (req, res) => {
+  const userId = parseUserID(req.params.userId);
   try {
     if (!assertOwner(req, res, req.params.userId)) return;
-    const userId = parseInt(req.params.userId, 10);
-    if (!req.file?.filename) {
-      return fail(res, 'Profile image file is required', 400);
-    }
+    if (!req.file?.filename) return fail(res, 'Profile image file is required', 400);
 
     const mentor = await Mentor.findByPk(userId);
     if (!mentor) return fail(res, 'Mentor not found', 404);
@@ -360,16 +208,15 @@ const uploadProfilePicture = async (req, res) => {
 
     return ok(res, { profile_picture: pictureUrl });
   } catch (error) {
-    if (req.file?.filename) {
-      const userId = parseInt(req.params.userId, 10);
-      if (!Number.isNaN(userId)) {
-        await removeStoredProfilePicture(userId, buildProfilePictureUrl(req, userId, req.file.filename));
-      }
+    if (req.file?.filename && userId !== null) {
+      await removeStoredProfilePicture(
+        userId,
+        buildProfilePictureUrl(req, userId, req.file.filename)
+      );
     }
     return fail(res, error.message, 500);
   }
 };
-// ============= End profile picture =============
 
 export {
   listMentors,
@@ -382,4 +229,3 @@ export {
   uploadProfilePicture,
   serveProfilePicture,
 };
-// ============= End mentors controller =============
