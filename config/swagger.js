@@ -122,12 +122,142 @@ const options = {
             message: { type: "string" },
           },
         },
+        MentorApiSuccess: {
+          type: "object",
+          properties: {
+            success: { type: "boolean", example: true },
+            data: { type: "object" },
+          },
+        },
+        MentorApiError: {
+          type: "object",
+          properties: {
+            success: { type: "boolean", example: false },
+            error: { type: "string", example: "Portfolio item not found" },
+          },
+        },
+        PortfolioFile: {
+          type: "object",
+          properties: {
+            file_id: { type: "integer", example: 1 },
+            mentor_id: { type: "integer", example: 136 },
+            portfolio_link: {
+              type: "string",
+              example: "https://github.com/mentor/my-project",
+            },
+            file_name: { type: "string", example: "certificate.pdf" },
+            mime_type: {
+              type: "string",
+              enum: ["application/pdf", "image/jpeg", "image/png", "image/webp"],
+              example: "application/pdf",
+            },
+            file_size: { type: "integer", example: 245760 },
+            url: {
+              type: "string",
+              example: "http://localhost:3000/api/v1/portfolio-files/136/1710000000-abc123.pdf",
+            },
+            create_date: { type: "string", format: "date-time" },
+          },
+        },
+        PortfolioItem: {
+          type: "object",
+          properties: {
+            mentor_id: { type: "integer", example: 136 },
+            link: {
+              type: "string",
+              example: "https://github.com/mentor/my-project",
+            },
+            link_tag: { type: "string", example: "React Dashboard" },
+            description: {
+              type: "string",
+              example: "Built a student analytics dashboard with React and Node.",
+            },
+            portfolio_date: { type: "string", format: "date", example: "2025-06-15" },
+            technologies: {
+              type: "array",
+              items: { type: "string" },
+              example: ["React", "Node.js", "PostgreSQL"],
+            },
+            item_type: {
+              type: "string",
+              enum: ["link", "project", "certificate", "achievement"],
+              example: "project",
+            },
+            sort_order: { type: "integer", example: 0 },
+            files: {
+              type: "array",
+              items: { $ref: "#/components/schemas/PortfolioFile" },
+            },
+          },
+        },
+        PortfolioCreateRequest: {
+          type: "object",
+          required: ["link"],
+          properties: {
+            link: {
+              type: "string",
+              format: "uri",
+              example: "https://github.com/mentor/my-project",
+              description: "Required http(s) URL. Max 250 chars. Unique per mentor.",
+            },
+            link_tag: { type: "string", example: "React Dashboard" },
+            title: {
+              type: "string",
+              example: "React Dashboard",
+              description: "Alias for link_tag",
+            },
+            description: { type: "string", example: "Portfolio project description." },
+            portfolio_date: {
+              type: "string",
+              format: "date",
+              example: "2025-06-15",
+            },
+            technologies: {
+              oneOf: [
+                { type: "array", items: { type: "string" } },
+                { type: "string", example: "React, Node.js" },
+              ],
+            },
+            item_type: {
+              type: "string",
+              enum: ["link", "project", "certificate", "achievement"],
+              example: "project",
+            },
+            sort_order: { type: "integer", example: 0 },
+          },
+        },
+        PortfolioUpdateRequest: {
+          type: "object",
+          properties: {
+            link_tag: { type: "string", example: "Updated title" },
+            title: { type: "string", example: "Updated title" },
+            description: { type: "string", example: "Updated description." },
+            portfolio_date: { type: "string", format: "date", example: "2025-07-01" },
+            technologies: {
+              oneOf: [
+                { type: "array", items: { type: "string" } },
+                { type: "string", example: "React, TypeScript" },
+              ],
+            },
+            item_type: {
+              type: "string",
+              enum: ["link", "project", "certificate", "achievement"],
+            },
+            sort_order: { type: "integer", example: 1 },
+          },
+        },
       },
       securitySchemes: {
         bearerAuth: {
           type: "http",
           scheme: "bearer",
           bearerFormat: "JWT",
+        },
+        cookieAuth: {
+          type: "apiKey",
+          in: "cookie",
+          name: "token",
+          description: "JWT session cookie set by POST /api/v1/auth/login",
         },
       },
     },

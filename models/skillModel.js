@@ -5,22 +5,26 @@ const Skill = sequelize.define('Skill', {
   skill_id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
-    autoIncrement: true
+    autoIncrement: true,
   },
   skill_name: {
     type: DataTypes.STRING(100),
-    allowNull: false
+    allowNull: true,
+  },
+  skill_name_kh: {
+    type: DataTypes.STRING(100),
+    allowNull: true,
   },
   create_date: {
     type: DataTypes.DATE,
-    defaultValue: DataTypes.NOW
+    defaultValue: DataTypes.NOW,
   },
   update_date: {
-    type: DataTypes.DATE
-  }
+    type: DataTypes.DATE,
+  },
 }, {
   tableName: 'skill',
-  timestamps: false
+  timestamps: false,
 });
 
 export default Skill;

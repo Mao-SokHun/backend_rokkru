@@ -23,7 +23,12 @@ import CommunityType from './communityTypeModel.js';
 import CommunityPost from './communityPostModel.js';
 import CommunityHistory from './communityHistoryModel.js';
 import OTP from './otpModel.js';
+import MentorExperience from './mentorExperienceModel.js';
 // --- Associations ---
+
+// Mentor <-> MentorExperience (One-to-Many)
+Mentor.hasMany(MentorExperience, { foreignKey: 'mentor_id' });
+MentorExperience.belongsTo(Mentor, { foreignKey: 'mentor_id' });
 
 // User <-> OTP (One-to-Many)
 User.hasMany(OTP, { foreignKey: 'user_id' });
@@ -36,6 +41,14 @@ User.belongsTo(UserType, { foreignKey: 'user_type_id' });
 // User <-> Admin (One-to-One)
 User.hasOne(Admin, { foreignKey: 'user_id' });
 Admin.belongsTo(User, { foreignKey: 'user_id' });
+
+// Province <-> Student (One-to-Many)
+Province.hasMany(Student, { foreignKey: 'province_id' });
+Student.belongsTo(Province, { foreignKey: 'province_id' });
+
+// Province <-> Mentor (One-to-Many)
+Province.hasMany(Mentor, { foreignKey: 'province_id' });
+Mentor.belongsTo(Province, { foreignKey: 'province_id' });
 
 // User <-> Student (One-to-One)
 User.hasOne(Student, { foreignKey: 'user_id' });
@@ -101,6 +114,10 @@ SubSkill.belongsTo(Skill, { foreignKey: 'skill_id' });
 SubSkill.hasMany(MentorSkill, { foreignKey: 'sub_skill_id' });
 MentorSkill.belongsTo(SubSkill, { foreignKey: 'sub_skill_id' });
 
+// Skill <-> MentorSkill (One-to-Many)
+Skill.hasMany(MentorSkill, { foreignKey: 'skill_id' });
+MentorSkill.belongsTo(Skill, { foreignKey: 'skill_id' });
+
 // SubSkill <-> MentorPost (One-to-Many)
 SubSkill.hasMany(MentorPost, { foreignKey: 'sub_skill_id' });
 MentorPost.belongsTo(SubSkill, { foreignKey: 'sub_skill_id' });
@@ -152,5 +169,6 @@ export {
   CommunityType,
   CommunityPost,
   CommunityHistory,
-  OTP
+  OTP,
+  MentorExperience,
 };

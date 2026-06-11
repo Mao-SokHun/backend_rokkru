@@ -3,12 +3,13 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
-import 'dotenv/config';
-
+import dotenv from 'dotenv';
 import { sequelize } from './models/index.js';
 import setupSwagger from './config/swagger.js';
+import mentorRoutes from './routes/v1/mentor/mentors.js';
+
+dotenv.config();
 import authRoutes from './routes/v1/auth/auth.js';
-import userTypesRouter from './routes/v1/userTypes.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -53,7 +54,10 @@ app.get('/health', async (req, res) => {
     });
   }
 });
+
 // API Routes
+import userTypesRouter from './routes/v1/userTypes.js';
+app.use('/api/v1/', mentorRoutes);
 app.use('/api/v1/user-types', userTypesRouter);
 
 // Auth
